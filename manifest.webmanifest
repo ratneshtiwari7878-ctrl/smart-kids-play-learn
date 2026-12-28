@@ -1,0 +1,9 @@
+{
+  "name": "SMART KIDS – Play & Learn",
+  "short_name": "SMART KIDS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e8f4ff",
+  "theme_color": "#7057e8",
+  "description": "Hindi and English preschool learning games"
+}

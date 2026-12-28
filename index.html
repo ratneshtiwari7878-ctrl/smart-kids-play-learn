@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#7057e8"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SMART KIDS – Play & Learn</title>
+<style>
+:root{--purple:#7057e8;--dark:#4936b4;--pink:#ff80ab;--mint:#67dfb4;--ink:#30294f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#e8f4ff,#fff0f7);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+header{text-align:center;padding:20px 12px 10px}h1{font-size:clamp(28px,7vw,42px);color:var(--purple);margin:0}header p{margin:4px;color:#77708f;font-weight:700}
+main{max-width:850px;margin:auto;padding:10px 14px 35px}.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:13px}.chip{background:white;border-radius:30px;padding:9px 14px;font-weight:850;box-shadow:0 4px 14px #51458a14}
+.panel{background:#ffffffed;border:2px solid white;border-radius:25px;padding:clamp(15px,4vw,25px);box-shadow:0 12px 35px #51458a12}
+h2{text-align:center;color:var(--purple);margin:0 0 6px}.sub{text-align:center;color:#77708f;margin:0 0 18px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game{background:white;border:2px solid #eee9ff;border-radius:20px;padding:17px 8px;text-align:center;box-shadow:0 5px 0 #e9e3ff;cursor:pointer}.game:active,button:active{transform:translateY(2px)}.emoji{font-size:43px}.game h3{margin:5px 0;font-size:16px}.game p{margin:0;font-size:12px;color:#77708f}
+button{font:inherit;font-weight:850;border:0;border-radius:16px;padding:13px 16px;background:var(--purple);color:white;box-shadow:0 5px 0 var(--dark);cursor:pointer}.soft{background:white;color:var(--purple);box-shadow:0 4px 0 #e2dcff}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:17px}.question{text-align:center;font-size:clamp(24px,6vw,35px);font-weight:900;margin:15px 0}.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:500px;margin:auto}.opt{background:#fff;color:var(--ink);border:2px solid #eee9ff;box-shadow:0 5px 0 #e4def8;min-height:95px;font-size:clamp(30px,8vw,48px)}.opt.good{background:#dcfff1;border-color:#62d6ac}.opt.bad{background:#ffe3ec;border-color:#ff9cba}.feedback{text-align:center;min-height:32px;margin-top:13px;font-weight:900;font-size:19px;color:#21976e}.progress{text-align:center;color:var(--purple);font-weight:800;margin-top:5px}
+.memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:430px;margin:auto}.memory button{aspect-ratio:1;padding:0;font-size:clamp(24px,7vw,38px);background:#8979ed;box-shadow:0 4px 0 #6453c7}.memory button.open,.memory button.done{background:white;color:var(--ink);border:2px solid #ddd5ff;box-shadow:0 4px 0 #e5e0f5}.memory button.done{background:#dcfff1}
+.hidden{display:none!important}.bounce{animation:bounce .35s ease}@keyframes bounce{0%{transform:scale(.8)}65%{transform:scale(1.08)}100%{transform:scale(1)}}.sparkle{animation:pop .45s ease}@keyframes pop{0%{transform:scale(.5) rotate(-12deg);opacity:.3}100%{transform:scale(1) rotate(0);opacity:1}}
+@media(max-width:380px){.games{grid-template-columns:1fr 1fr}.game{padding:13px 5px}.emoji{font-size:36px}}
+</style></head>
+<body>
+<header><h1>🌟 SMART KIDS</h1><p>PLAY & LEARN • खेलो और सीखो</p></header>
+<main>
+<div class="stats"><div class="chip">⭐ Stars: <span id="stars">0</span></div><div class="chip">🏅 Level: <span id="level">1</span></div><button class="soft" onclick="toggleVoice()" id="voiceBtn">🔊 Voice ON</button></div>
+<section class="panel" id="home"><h2>Welcome, Little Star! 🌈</h2><p class="sub">Choose a fun game • अपना गेम चुनो</p>
+<div class="games">
+<div class="game" onclick="start('odd')"><div class="emoji">🧠</div><h3>Find the Odd One</h3><p>अलग चीज़ पहचानो</p></div>
+<div class="game" onclick="start('memory')"><div class="emoji">🃏</div><h3>Memory Match</h3><p>याददाश्त का खेल</p></div>
+<div class="game" onclick="start('count')"><div class="emoji">🔢</div><h3>Count & Choose</h3><p>गिनो और चुनो</p></div>
+<div class="game" onclick="start('shape')"><div class="emoji">🔷</div><h3>Shape Detective</h3><p>आकार पहचानो</p></div>
+</div><p class="sub" style="margin-top:18px">🎁 हर सही जवाब पर 10 स्टार पाओ!</p></section>
+<section class="panel hidden" id="play"><h2 id="title"></h2><p class="sub" id="hint"></p><div class="question" id="question"></div><div id="area"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="progress" id="progress"></div>
+<div class="actions"><button class="soft" onclick="home()">🏠 Home</button><button onclick="next()">Next ➜</button></div></section>
+</main>
+<script>
+let stars=Number(localStorage.getItem('skStars')||0),voice=true,mode='',round=0,locked=false,first=null,pairs=0,deck=[];
+const $=id=>document.getElementById(id);
+function update(){ $('stars').textContent=stars;$('level').textContent=Math.floor(stars/50)+1;localStorage.setItem('skStars',stars)}
+function say(t){if(!voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';u.rate=.88;speechSynthesis.speak(u)}
+function toggleVoice(){voice=!voice;$('voiceBtn').textContent=voice?'🔊 Voice ON':'🔇 Voice OFF';if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel()}
+function home(){$('play').classList.add('hidden');$('home').classList.remove('hidden');locked=false;update()}
+function show(title,hint){$('home').classList.add('hidden');$('play').classList.remove('hidden');$('title').textContent=title;$('hint').textContent=hint;$('feedback').textContent=''}
+function win(msg){stars+=10;update();$('feedback').textContent='🎉 '+msg;$('feedback').classList.remove('sparkle');void $('feedback').offsetWidth;$('feedback').classList.add('sparkle');say(msg);confetti()}
+function confetti(){let e=document.createElement('div');e.textContent='✨ ⭐ 🎉 🌟';e.style.cssText='position:fixed;top:35%;left:0;width:100%;text-align:center;font-size:35px;pointer-events:none;animation:bounce .5s';document.body.append(e);setTimeout(()=>e.remove(),650)}
+const odd=[
+ {a:['🐶','🐱','🐰','🍎'],n:3,why:'Apple is a fruit. सेब फल है।'},
+ {a:['🚗','🚌','🚕','🐟'],n:3,why:'Fish is an animal. मछली जानवर है।'},
+ {a:['🍌','🍇','🍓','⚽'],n:3,why:'Ball is a toy. गेंद खिलौना है।'},
+ {a:['🌞','⭐','🌙','🐸'],n:3,why:'Frog is an animal. मेंढक जानवर है।'}];
+const shapes=[['🔴','Circle','गोल'],['🟥','Square','वर्ग'],['🔺','Triangle','त्रिकोण'],['⭐','Star','तारा']];
+function start(m){mode=m;round=0;if(m==='memory'){pairs=0;first=null;deck=['🐶','🐱','🐰','🦊','🐼','🐸','🐶','🐱','🐰','🦊','🐼','🐸'].sort(()=>Math.random()-.5);show('🃏 Memory Match','Find matching pairs • एक जैसी जोड़ियाँ मिलाओ');board()}else{let names={odd:['🧠 Find the Odd One','Tap the different picture • अलग चीज़ चुनो'],count:['🔢 Count & Choose','Count the objects • चीज़ें गिनो'],shape:['🔷 Shape Detective','Find the shape • आकार पहचानो']};show(...names[m]);question()}}
+function question(){locked=false;$('feedback').textContent='';$('area').innerHTML='';if(mode==='odd'){let s=odd[round%odd.length];$('question').textContent='Which one is different?';$('area').innerHTML='<div class="opts">'+s.a.map((v,i)=>`<button class="opt" onclick="oddAnswer(${i})">${v}</button>`).join('')+'</div>';say('Which one is different?')}if(mode==='count'){let n=[2,3,4,5,1,6][round%6],em=['🍎','⭐','🐠','⚽','🦋','🍓'][round%6],choices=[n,n+1,Math.max(1,n-1),n+2].sort(()=>Math.random()-.5);$('question').textContent=Array(n).fill(em).join(' ')+' = ?';$('area').innerHTML='<div class="opts">'+choices.map(x=>`<button class="opt" onclick="countAnswer(${x},${n})">${x}</button>`).join('')+'</div>';say('Count the pictures')}if(mode==='shape'){let s=shapes[round%4],opts=[s,...shapes.filter(x=>x!==s).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);$('question').textContent='Find: '+s[1]+' • '+s[2];$('area').innerHTML='<div class="opts">'+opts.map(x=>`<button class="opt" onclick="shapeAnswer('${x[1]}','${s[1]}')">${x[0]}</button>`).join('')+'</div>';say('Find the '+s[1])}$('progress').textContent='Question '+(round+1)+' • '+(round+1)+' / 10'}
+function markCorrect(){document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.answer==='yes')b.classList.add('good')})}
+function oddAnswer(i){if(locked)return;locked=true;let s=odd[round%odd.length];document.querySelectorAll('.opt')[s.n].classList.add('good');if(i===s.n)win('Very good! शाबाश!');else{$('feedback').textContent='The answer is '+s.a[s.n]+'. '+s.why;say(s.why)}}
+function countAnswer(x,n){if(locked)return;locked=true;document.querySelectorAll('.opt').forEach(b=>{if(+b.textContent===n)b.classList.add('good')});if(x===n)win('Correct! बिल्कुल सही!');else{$('feedback').textContent='Count again! फिर से गिनो।';say('Count again')}}
+function shapeAnswer(x,n){if(locked)return;locked=true;let emoji=shapes.find(s=>s[1]===n)[0];document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===emoji)b.classList.add('good')});if(x===n)win('Excellent! बहुत बढ़िया!');else{$('feedback').textContent='This is '+n+'!';say('This is '+n)}}
+function board(){$('question').textContent='Find all 6 pairs!';$('area').innerHTML='<div class="memory">'+deck.map((v,i)=>`<button id="c${i}" onclick="flip(${i})">?</button>`).join('')+'</div>';$('progress').textContent='Pairs: '+pairs+' / 6'}
+function flip(i){if(locked)return;let el=$('c'+i);if(el.classList.contains('open')||el.classList.contains('done'))return;el.textContent=deck[i];el.classList.add('open');if(first===null){first=i;return}locked=true;if(deck[first]===deck[i]){setTimeout(()=>{[$('c'+first),el].forEach(b=>{b.classList.remove('open');b.classList.add('done')});pairs++;stars+=10;update();$('feedback').textContent='🎉 Match! जोड़ी मिल गई!';say('Great match!');first=null;locked=false;$('progress').textContent='Pairs: '+pairs+' / 6';if(pairs===6){$('feedback').textContent='🏆 Memory Champion!';say('You are a memory champion!')}},300)}else setTimeout(()=>{let a=$('c'+first);a.textContent='?';el.textContent='?';a.classList.remove('open');el.classList.remove('open');first=null;locked=false},750)}
+function next(){if(mode==='memory'){if(pairs===6)start('memory');else $('feedback').textContent='Keep looking! ध्यान से देखो!';return}round++;if(round>=10){$('question').textContent='🏆 Super Star!';$('area').innerHTML='<div class="question">You finished 10 questions!</div>'; $('feedback').textContent='Amazing work! बहुत खूब!';say('Amazing work!');round=0;return}question()}
+update();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
